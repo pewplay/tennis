@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Tennis",
+  "description": "Rally against the CPU on a stadium hard court: drag to run, angle your shots and win games, sets and tiebreaks. Free tennis in your browser.",
+  "about": "Tennis puts you on the baseline of a blue hard court in a packed stadium, with the camera right behind your player. The ball flies in real 3D, casting a shadow on the court, clipping the net tape and leaving marks where it bounces.\n\nControls are simple: drag left and right to run. When the ball comes within reach your player swings automatically, and the shot goes the way you are moving, so running to your left sends the ball cross-court to the left. Stand still and you play a safe shot towards the middle. Tap to serve into the diagonal service box.\n\nScoring follows the real rules, from love to fifteen, thirty and forty, with deuce and advantage. Choose a quick match to two games, a short set or a full six-game set with a tiebreak, and pick an easy, medium or hard opponent who chases down your shots and goes for the lines.",
+  "howToPlay": "Drag left or right to move along the baseline. Your player hits automatically when the ball is in reach, and the shot follows your movement. Make the ball bounce inside the opponent's court and win points, games and the match.",
+  "controls": [
+    {
+      "input": "Drag left / right",
+      "action": "Run along the baseline"
+    },
+    {
+      "input": "Tap",
+      "action": "Serve"
+    },
+    {
+      "input": "← / → or A / D",
+      "action": "Move with the keyboard"
+    },
+    {
+      "input": "Space",
+      "action": "Serve with the keyboard"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Watch the ball's shadow: it shows exactly where the ball is.",
+    "Keep moving when you hit to send the ball away from your opponent.",
+    "Stand still for a safer shot back down the middle.",
+    "Return to the centre of the baseline after every shot."
+  ],
+  "faq": [
+    {
+      "question": "Is Tennis free to play?",
+      "answer": "Yes. Tennis is free and runs in your browser, with no download or account."
+    },
+    {
+      "question": "Do I need to press a button to swing?",
+      "answer": "No. Your player swings automatically when the ball is in reach; you control where you stand and the direction you are moving."
+    },
+    {
+      "question": "How does a tiebreak work?",
+      "answer": "In a full set at six games all, a tiebreak is played: the first player to seven points with a two-point lead wins the set."
+    }
+  ],
+  "category": "Sports",
+  "tags": [
+    "tennis",
+    "sports",
+    "rally",
+    "arcade",
+    "3d"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}

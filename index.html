@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Tennis</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #0f1d2e; --accent: #c8f04a; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Tennis game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Drag left or right to move along the baseline. Your player hits automatically when the ball is in reach, and the shot follows your movement. Make the ball bounce inside the opponent's court and win points, games and the match.", "controls": [{"input": "Drag left / right", "action": "Run along the baseline"}, {"input": "Tap", "action": "Serve"}, {"input": "← / → or A / D", "action": "Move with the keyboard"}, {"input": "Space", "action": "Serve with the keyboard"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Watch the ball's shadow: it shows exactly where the ball is.", "Keep moving when you hit to send the ball away from your opponent.", "Stand still for a safer shot back down the middle.", "Return to the centre of the baseline after every shot."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
