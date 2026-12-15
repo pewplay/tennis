@@ -386,7 +386,7 @@
     else if (!inp.drag && G.state === 'play' && G.ball && G.lastHit !== i) {
       var px = predictX(i);
       tx = px === null ? p.x : px + (i === 0 ? 0.3 : -0.3);
-    } else tx = inp.tx === null ? p.x : inp.tx;
+    } else tx = inp.tx == null ? p.x : inp.tx;
     moveTowards(p, tx, 7.2, dt);
   }
   function cpuMove(i, dt, idle) {
@@ -613,7 +613,11 @@
         if (room.isHost) {
           if (p && p.inp) {
             guestInp = p.inp;
-            inputs[1] = { tx: p.inp.tx, key: p.inp.key | 0, drag: !!p.inp.drag };
+            /* RTDB relay deletes tx:null (guest not dragging): absent -> null */
+            inputs[1] = {
+              tx: (typeof p.inp.tx === 'number' && isFinite(p.inp.tx)) ? p.inp.tx : null,
+              key: p.inp.key | 0, drag: !!p.inp.drag
+            };
           }
         } else guestApplyState(p, age);
       },
