@@ -8,8 +8,13 @@
  * Easy/Medium/Hard computer (same speeds, errors and pace), old save
  * keys (set/level/played/wins/rally/muted under "tennis:").
  * Added: common pp-start/pp-panel shell, light/dark themes, 2 players
- * on one screen (Player 1 A/D or drag low, Player 2 arrows or drag
- * high, tap your half to serve) and Online quick matches. In 2-player
+ * on one screen (Player 1 low, Player 2 high) and Online quick matches.
+ * Zero-bar HUD in hard-court colours: mode panel top-left, big
+ * games/points scoreboard top-centre (ball dot = server), red
+ * fullscreen top-right, mini ping bottom-left online only. Touch:
+ * floating horizontal joystick to run + round SERVE button on your
+ * serve, ghost-faint at rest; no HIT button, the swing is automatic.
+ * Mouse drag and keyboard keep the original run/serve inputs. In 2-player
  * and online games the first server swaps on a rematch; wins/played/
  * rally records still count vs Computer only, as before.
  *
@@ -605,9 +610,7 @@
     room = r;
     againMe = againPeer = false; waitShown = false; guestInp = null; mid = 0;
     startMatch('online', 0);
-    $('ping').classList.remove('hidden');
     net = window.PewPlayNet.create(room, {
-      pingEl: $('ping'),
       getState: function () { return room.isHost ? hostState() : guestInputSample(); },
       onState: function (p, age) {
         if (room.isHost) {
@@ -658,7 +661,9 @@
   function isDark() { return document.documentElement.dataset.theme === 'dark'; }
   function layout() {
     var port = H > W;
-    var camZ = port ? -6 : -8.5, camH = port ? 7 : 4.6;
+    /* higher camera than the old barred stage: the court fills the
+       full-bleed screen instead of leaving a wall of crowd on top */
+    var camZ = port ? -5 : -8, camH = port ? 8.5 : 5.6;
     var halfW = port ? HX - 0.2 : DX + 1.4, dNear = -1.2 - camZ;
     var f = (W / 2) / halfW * dNear;
     var span = camH * f * (1 / dNear - 1 / (L + 2 - camZ));
@@ -720,7 +725,21 @@
           c.fillRect(x + rngC() * 2, y + rngC() * 2, 2.4, 3);
         }
       }
+      /* stadium structure over the crowd: roof fascia, tier bands, aisles */
       c.globalAlpha = 1;
+      c.fillStyle = dark ? '#0c2c4e' : '#155a96';
+      c.fillRect(0, 0, cv.width, Math.max(8, h * 0.045));
+      c.fillStyle = dark ? 'rgba(212,239,58,.85)' : 'rgba(255,255,255,.9)';
+      c.fillRect(0, Math.max(8, h * 0.045), cv.width, 3);
+      c.fillStyle = dark ? 'rgba(8,20,36,.55)' : 'rgba(21,60,100,.4)';
+      [0.38, 0.68].forEach(function (t) { c.fillRect(0, h * t, cv.width, Math.max(5, h * 0.03)); });
+      c.fillStyle = dark ? 'rgba(8,20,36,.45)' : 'rgba(21,60,100,.32)';
+      for (var ax = cv.width / 8; ax < cv.width; ax += cv.width / 8) {
+        c.beginPath();
+        c.moveTo(ax - 4, h * 0.06); c.lineTo(ax + 4, h * 0.06);
+        c.lineTo(ax + 11, h); c.lineTo(ax - 11, h);
+        c.closePath(); c.fill();
+      }
       crowdCache = { key: key, cv: cv };
     }
     ctx.drawImage(crowdCache.cv, 0, 0, W, h);
@@ -859,26 +878,6 @@
     var q2 = proj(b.x, b.y, b.z);
     ballSprite(q2.x, q2.y, Math.max(2.5, 0.05 * q2.s));
   }
-  function scoreboard() {
-    var pt = pointText(), near = nearIdx(), far = 1 - near;
-    var order = [near, far], sn = shortNames();
-    var x = 12, y = 10, w = 216, rh = 24;
-    ctx.fillStyle = 'rgba(8,18,32,.88)';
-    ctx.beginPath(); ctx.roundRect(x, y, w, rh * 2 + 6, 8); ctx.fill();
-    order.forEach(function (idx, row) {
-      var yy = y + 3 + rh * row + rh / 2;
-      if (G.server === idx) {
-        ctx.fillStyle = '#d4ef3a';
-        ctx.beginPath(); ctx.arc(x + 12, yy, 4, 0, 7); ctx.fill();
-      }
-      text(GLYPH[idx] + ' ' + sn[idx], x + 24, yy, 13, '#fff', 'left', 850);
-      text(String(G.games[idx]), x + w - 62, yy, 15, '#fff', 'center', 900);
-      ctx.fillStyle = idx === 0 ? '#2a5a9a' : '#5a2a3a';
-      ctx.fillRect(x + w - 44, yy - rh / 2 + 2, 40, rh - 4);
-      text(pt[idx], x + w - 24, yy, 14, '#d4ef3a', 'center', 900);
-    });
-    if (G.tiebreak) text('TIEBREAK', x + w / 2, y + rh * 2 + 16, 10, '#d4ef3a', 'center', 900);
-  }
   function draw() {
     if (!G) return;
     layout();
@@ -902,23 +901,28 @@
       var q2 = proj(drawX(sv) + 0.25, 1.6 + Math.abs(Math.sin(G.serveT * 3)) * 0.6, G.P[sv].z);
       ballSprite(q2.x, q2.y, Math.max(2.5, 0.05 * q2.s));
     }
-    scoreboard();
     var mt = msgText();
     if (mt) {
       ctx.globalAlpha = clamp(G.msgT * 2, 0, 1);
       var yy = H * 0.3;
-      ctx.fillStyle = '#0b1626';
-      ctx.beginPath(); ctx.roundRect(W / 2 - 180, yy - 24, 360, 48, 12); ctx.fill();
-      text(mt, W / 2, yy, 19, G.msgW === near || mode === 'duo' ? '#c8f04a' : '#ffb3a8', 'center', 850);
+      ctx.font = '850 19px system-ui, sans-serif';
+      var mw = Math.min(W - 32, ctx.measureText(mt).width + 48);
+      ctx.fillStyle = isDark() ? 'rgba(13,30,48,.94)' : 'rgba(255,253,246,.95)';
+      ctx.beginPath(); ctx.roundRect(W / 2 - mw / 2, yy - 24, mw, 48, 8); ctx.fill();
+      ctx.strokeStyle = G.msgW === near || mode === 'duo' ? '#3d995f' : '#c23a3a';
+      ctx.lineWidth = 2; ctx.stroke();
+      text(mt, W / 2, yy, 19, isDark() ? '#f2f7fa' : '#14283e', 'center', 850);
       ctx.globalAlpha = 1;
     }
     if (!paused && G.state === 'serve' && kinds[G.server] === 'human' &&
         (mode === 'duo' || G.server === myIdx())) {
-      text(mode === 'duo' ? names()[G.server] + ': tap your half to serve' : 'Tap to serve',
+      text(showTouch ? 'Tap SERVE' :
+        mode === 'duo' ? names()[G.server] + ': tap your half to serve' : 'Tap to serve',
         W / 2, H - 22, 15, '#fff', 'center', 850);
     } else if (!paused && G.games[0] + G.games[1] === 0 && G.pts[0] + G.pts[1] === 0 &&
         G.state === 'play' && mode !== 'duo') {
-      text(W < 480 ? 'Drag to move' : 'Drag to move · the ball goes the way you are moving', W / 2, H - 22, 13, 'rgba(255,255,255,.85)', 'center', 750);
+      text(showTouch ? 'Drag the joystick · the ball goes the way you run' :
+        W < 480 ? 'Drag to move' : 'Drag to move · the ball goes the way you are moving', W / 2, H - 22, 13, 'rgba(255,255,255,.9)', 'center', 750);
     }
   }
 
@@ -926,6 +930,8 @@
   var lastFrame = performance.now();
   function frame(now) {
     requestAnimationFrame(frame);
+    syncPing(now);
+    syncTouch();
     var dt = Math.min(0.1, (now - lastFrame) / 1000);
     lastFrame = now;
     if (net && mode === 'online') net.frame(dt);
@@ -959,7 +965,8 @@
   requestAnimationFrame(frame);
 
   /* ---------- shell / HUD / overlay ---------- */
-  var startEl = $('start'), hudEl = $('hud'), stageEl = $('stage');
+  var startEl = $('start'), hudModeEl = $('hud-mode'), scoreEl = $('scoreboard');
+  var pingEl = $('ping'), pingMs = $('ping-ms'), touchEl = $('touch-controls');
   var overlay = $('overlay'), ovTitle = $('ov-title'), ovName = $('ov-name'), ovText = $('ov-text');
   var ovPrimary = $('ov-primary'), ovSecondary = $('ov-secondary');
   var primaryFn = null;
@@ -982,23 +989,50 @@
       GLYPH[far] + ' ' + nm[far] + ' · ' + pt[near] + '–' + pt[far] +
       (G.tiebreak ? ' · Tiebreak' : '');
   }
-  function updateHud() { if (G) $('hud-score').textContent = scoreLine(); }
+  var hudCache = '';
+  function updateHud() {
+    if (!G || !mode) return;
+    var near = nearIdx(), far = 1 - near, pt = pointText(), nm = names();
+    var modeName = mode === 'cpu' ? 'vs Computer' : mode === 'duo' ? '2 Players' : 'Online';
+    var modeSub = mode === 'cpu' ? LEVELS[level].label + ' · ' + SETS[setIdx].label
+      : mode === 'duo' ? 'Quick match · first to 2 games' : 'Quick match · first to 2 games';
+    var rule = G.tiebreak ? 'TIEBREAK · FIRST TO 7 POINTS'
+      : 'POINTS · FIRST TO ' + targetGames + (targetGames === 1 ? ' GAME' : ' GAMES');
+    var call = G.tiebreak ? 'Tiebreak'
+      : (G.pts[0] >= 3 && G.pts[1] >= 3) ? callText()
+      : '● serve: ' + nm[G.server];
+    var key = [modeName, modeSub, nm[near], nm[far], G.games[near], G.games[far],
+      pt[near], pt[far], G.server, rule, call].join('|');
+    if (key === hudCache) return;
+    hudCache = key;
+    $('hud-mode-name').textContent = modeName;
+    $('hud-mode-sub').textContent = modeSub;
+    $('sb-name-l').textContent = GLYPH[near] + ' ' + nm[near];
+    $('sb-name-r').textContent = nm[far] + ' ' + GLYPH[far];
+    $('sb-games-l').textContent = G.games[near];
+    $('sb-games-r').textContent = G.games[far];
+    $('sb-points').textContent = pt[near] + ' – ' + pt[far];
+    $('sb-rule').textContent = rule;
+    $('sb-call').textContent = call;
+    $('sb-serve-l').className = 'sb-serve-dot' + (G.server === near ? ' on' : '');
+    $('sb-serve-r').className = 'sb-serve-dot' + (G.server === far ? ' on' : '');
+    scoreEl.setAttribute('aria-label', scoreLine());
+  }
   function showStage() {
     startEl.classList.add('hidden');
-    hudEl.classList.remove('hidden');
-    stageEl.classList.remove('hidden');
+    hudModeEl.classList.remove('hidden');
+    scoreEl.classList.remove('hidden');
     $('btn-pause').classList.remove('hidden');
-    $('hud-mode').textContent = mode === 'cpu'
-      ? 'vs Computer · ' + LEVELS[level].label + ' · ' + SETS[setIdx].label
-      : mode === 'duo' ? '2 players · Quick' : 'Online match · Quick';
+    hudCache = '';
     resize();
+    syncTouch();
   }
   function startMatch(m, first) {
     mode = m;
     kinds = m === 'cpu' ? ['human', 'cpu'] : ['human', 'human'];
     targetGames = m === 'cpu' ? SETS[setIdx].games : SETS[0].games;
     paused = false; frozen = false; acc = 0;
-    drags = {}; keys = {};
+    drags = {}; keys = {}; resetTouch(); touchCache = '';
     newMatch(first || 0);
     if (m === 'cpu') {
       store.set('set', setIdx); store.set('level', level);
@@ -1012,8 +1046,10 @@
     mode = null; G = null; paused = false; frozen = false;
     keys = {}; drags = {};
     hideOverlay();
-    hudEl.classList.add('hidden');
-    stageEl.classList.add('hidden');
+    hudModeEl.classList.add('hidden');
+    scoreEl.classList.add('hidden');
+    pingEl.classList.add('hidden');
+    touchEl.classList.add('hidden');
     startEl.classList.remove('hidden');
     $('btn-pause').classList.add('hidden');
     updateRecord();
@@ -1022,7 +1058,7 @@
     var played = store.get('played', 0), wins = store.get('wins', 0), rally = store.get('rally', 0);
     $('record').textContent = played
       ? 'Matches vs computer: ' + wins + ' won of ' + played + ' played · longest rally ' + rally + ' shots.'
-      : 'Drag to run: your shot goes the way you are moving.';
+      : 'Run left and right: your shot goes the way you are moving.';
   }
   function togglePause() {
     if (!mode || !G || G.state === 'done') return;
@@ -1060,6 +1096,7 @@
   document.addEventListener('keydown', function (e) {
     if (e.ctrlKey || e.altKey || e.metaKey) return;
     if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (e.code === 'Escape' && fsElement()) return;   /* Esc leaves fullscreen, no pause */
       if (mode && G) { e.preventDefault(); togglePause(); }
       return;
     }
@@ -1086,6 +1123,7 @@
     return isGuest() ? -viewX : viewX;
   }
   canvas.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse' && !showTouch) { showTouch = true; syncTouch(); }
     if (!mode || !G || paused || G.state === 'done') return;
     e.preventDefault();
     layout();
@@ -1114,6 +1152,162 @@
   }
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
+
+  /* ---------- touch: floating joystick + SERVE, poco invasivi ----------
+   * The stick is born where the finger lands in the player's half and
+   * dragging left/right sets the same run target (inputs[i].tx) the
+   * mouse drag sets, relative to where the player stood at grab time,
+   * so run speed, shot direction and online input samples are unchanged.
+   * SERVE appears only on that player's serve. Desktop: no controls. */
+  var showTouch = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  var tcSets = Array.prototype.map.call(touchEl.querySelectorAll('.tc-set'), function (el) {
+    return {
+      el: el, zone: el.querySelector('.tc-zone'), stick: el.querySelector('.tc-stick'),
+      knob: el.querySelector('.tc-knob'), serveBtn: el.querySelector('.tc-serve'),
+      pointerId: null, cx: 0, cy: 0, startCourtX: 0, startPlayerX: 0, moved: 0, downAt: 0
+    };
+  });
+  function tcPlayer(set) { return mode === 'duo' ? tcSets.indexOf(set) : myIdx(); }
+  function restStick(set) {
+    var i = tcSets.indexOf(set);
+    var x = 84;
+    var y = i === 0 ? H - 92 : 150;
+    if (mode !== 'duo') y = H - 92;
+    set.stick.style.left = x + 'px';
+    set.stick.style.top = y + 'px';
+    set.knob.style.transform = 'translate(-50%,-50%)';
+  }
+  function resetTouch() {
+    tcSets.forEach(function (set) {
+      set.pointerId = null;
+      set.stick.classList.remove('active');
+      set.serveBtn.classList.remove('on');
+    });
+  }
+  var touchCache = '';
+  function syncTouch() {
+    var inGame = !!mode && !!G;
+    var show = inGame && showTouch;
+    var key = [show, mode, G && G.state, G && G.server, paused].join('|');
+    if (key === touchCache) {
+      if (show) tcSets.forEach(function (set) { if (set.pointerId === null) restStick(set); });
+      return;
+    }
+    touchCache = key;
+    touchEl.classList.toggle('hidden', !show);
+    touchEl.classList.toggle('duo', mode === 'duo');
+    touchEl.classList.toggle('solo', mode !== 'duo');
+    tcSets.forEach(function (set) {
+      var i = tcPlayer(set);
+      var canServe = show && !paused && G && G.state === 'serve' && G.server === i && kinds[i] === 'human';
+      set.serveBtn.classList.toggle('hidden', !canServe);
+      if (set.pointerId === null) restStick(set);
+    });
+  }
+  tcSets.forEach(function (set) {
+    set.zone.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' && !showTouch) showTouch = true;
+      if (!mode || !G || paused || G.state === 'done' || set.pointerId !== null) return;
+      e.preventDefault();
+      layout();
+      var i = tcPlayer(set);
+      try { set.zone.setPointerCapture(e.pointerId); } catch (err) {}
+      set.pointerId = e.pointerId;
+      set.moved = 0; set.downAt = performance.now();
+      var R = 48;
+      set.cx = clamp(e.clientX, R + 6, W - R - 6);
+      set.cy = clamp(e.clientY, R + 6, H - R - 6);
+      set.stick.style.left = set.cx + 'px';
+      set.stick.style.top = set.cy + 'px';
+      set.stick.classList.add('active');
+      set.knob.style.transform = 'translate(-50%,-50%)';
+      set.startCourtX = pointerCourtX(e, i);
+      set.startPlayerX = G.P[i].x;
+      drags[e.pointerId] = i;
+      inputs[i].drag = true;
+      inputs[i].tx = set.startPlayerX;
+    });
+    set.zone.addEventListener('pointermove', function (e) {
+      if (e.pointerId !== set.pointerId || !G) return;
+      layout();
+      var i = tcPlayer(set);
+      var dx = clamp(e.clientX - set.cx, -38, 38);
+      set.moved = Math.max(set.moved, Math.abs(e.clientX - set.cx));
+      set.knob.style.transform = 'translate(calc(-50% + ' + dx + 'px),-50%)';
+      /* ~4.5 cm of court per pixel: a thumb sweep crosses the baseline;
+         the guest view is mirrored, so the sign flips online */
+      inputs[i].tx = clamp(set.startPlayerX + (isGuest() ? -1 : 1) * (e.clientX - set.cx) * 0.045,
+        -DX - 1.2, DX + 1.2);
+    });
+    function endStick(e) {
+      if (e.pointerId !== set.pointerId) return;
+      var i = tcPlayer(set);
+      var wasTap = set.moved < 8 && performance.now() - set.downAt < 350;
+      set.pointerId = null;
+      delete drags[e.pointerId];
+      if (inputs[i]) inputs[i].drag = false;
+      set.stick.classList.remove('active');
+      restStick(set);
+      if (wasTap && G && G.state === 'serve' && G.server === i) serveTap(i);
+    }
+    set.zone.addEventListener('pointerup', endStick);
+    set.zone.addEventListener('pointercancel', endStick);
+    set.serveBtn.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' && !showTouch) showTouch = true;
+      e.preventDefault();
+      try { set.serveBtn.setPointerCapture(e.pointerId); } catch (err) {}
+      set.serveBtn.classList.add('on');
+      serveTap(tcPlayer(set));
+    });
+    ['pointerup', 'pointercancel'].forEach(function (t) {
+      set.serveBtn.addEventListener(t, function () { set.serveBtn.classList.remove('on'); });
+    });
+    set.serveBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  });
+
+  /* fullscreen: red button inside the game, also in the menu.
+     iPhone Safari has no element fullscreen: button hidden.
+     If the request is refused (iframe without allowfullscreen) it hides. */
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
+
+  /* mini ping bottom-left, online only; short, never intercepts touches */
+  var pingAt = 0;
+  function syncPing(now) {
+    if (!mode || mode !== 'online' || !net) { pingEl.classList.add('hidden'); return; }
+    pingEl.classList.remove('hidden');
+    if (now - pingAt < 1000) return;
+    pingAt = now;
+    var st = net.stats();
+    if (st && st.rtt) {
+      pingMs.textContent = st.rtt + ' ms';
+      pingEl.className = st.rtt <= 100 ? '' : st.rtt <= 200 ? 'warn' : 'bad';
+    } else {
+      pingMs.textContent = 'relay';
+      pingEl.className = 'warn';
+    }
+  }
 
   /* ---------- start screen wiring ---------- */
   function syncSegs() {
