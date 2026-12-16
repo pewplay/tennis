@@ -1,16 +1,24 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Tennis",
-  "description": "Rally on a stadium hard court vs the CPU, a friend on one screen or online: drag to run, angle your shots, win sets and tiebreaks.",
-  "about": "Tennis puts you on the baseline of a blue hard court in a packed stadium, with the camera right behind your player. The ball flies in real 3D, casting a shadow on the court, clipping the net tape and leaving marks where it bounces.\n\nControls are simple: drag left and right to run. When the ball comes within reach your player swings automatically, and the shot goes the way you are moving, so running to your left sends the ball cross-court to the left. Stand still and you play a safe shot towards the middle. Tap to serve into the diagonal service box.\n\nScoring follows the real rules, from love to fifteen, thirty and forty, with deuce and advantage. Against the computer, choose a quick match to two games, a short set or a full six-game set with a tiebreak, and pick an easy, medium or hard opponent who chases down your shots and goes for the lines. Or play a quick match against a friend on the same screen, or online with a code or a quick match — online, you always play from the near baseline.",
-  "howToPlay": "Drag left or right to move along the baseline. Your player hits automatically when the ball is in reach, and the shot follows your movement. Tap to serve. Make the ball bounce inside the opponent's court and win points, games and the match. In 2 players, Player 1 drags low or uses A/D, Player 2 drags high or uses the arrow keys, and each taps their half to serve.",
+  "description": "Rally on a blue hard court vs the CPU, a friend on one screen or online: run along the baseline, angle your shots, win games and tiebreaks.",
+  "about": "Tennis puts you on the baseline of a blue hard court with a green surround, the camera right behind your player. The ball flies in real 3D, casting a shadow on the court, clipping the net tape and leaving marks where it bounces. Games and points sit in a big scoreboard at the top of the screen, with a ball dot next to whoever is serving.\n\nControls are simple: run left and right along the baseline. When the ball comes within reach your player swings automatically — there is no hit button — and the shot goes the way you are moving, so running to your left sends the ball cross-court to the left. Stand still and you play a safe shot towards the middle. On touch screens a floating joystick appears where your thumb lands and a SERVE button shows on your serve; with a mouse you drag, and on the keyboard you use the arrow keys or A/D and Space to serve.\n\nScoring follows the real rules, from love to fifteen, thirty and forty, with deuce and advantage. Against the computer, choose a quick match to two games, a short set or a full six-game set with a tiebreak, and pick an easy, medium or hard opponent who chases down your shots and goes for the lines. Or play a quick match against a friend on the same screen, each with their own joystick and SERVE button, or online with a code or a quick match — online, you always play from the near baseline and a small ping readout sits in the bottom-left corner. The red button at the top right switches to fullscreen.",
+  "howToPlay": "Run left or right along the baseline: drag the floating joystick on touch, drag with the mouse, or use ←/→ or A/D. Your player hits automatically when the ball is in reach, and the shot follows your movement. Tap SERVE (or tap the court / press Space) to serve into the diagonal box. Make the ball bounce inside the opponent's court and win points, games and the match. In 2 players, Player 1 plays low and Player 2 high, each with their own joystick and SERVE button, or A/D + Space against the arrow keys + Enter.",
   "controls": [
     {
-      "input": "Drag left / right",
+      "input": "Floating joystick (touch)",
       "action": "Run along the baseline"
     },
     {
-      "input": "Tap",
+      "input": "SERVE button (touch)",
+      "action": "Serve, shown on your serve"
+    },
+    {
+      "input": "Drag left / right (mouse)",
+      "action": "Run along the baseline"
+    },
+    {
+      "input": "Tap / click",
       "action": "Serve"
     },
     {
@@ -28,6 +36,10 @@
     {
       "input": "Esc / P",
       "action": "Pause"
+    },
+    {
+      "input": "Red button top-right",
+      "action": "Fullscreen on/off"
     }
   ],
   "tips": [
@@ -35,6 +47,7 @@
     "Keep moving when you hit to send the ball away from your opponent.",
     "Stand still for a safer shot back down the middle.",
     "Return to the centre of the baseline after every shot.",
+    "The ball dot in the scoreboard shows who is serving.",
     "Online, you always see the court from behind your own baseline."
   ],
   "faq": [
@@ -44,7 +57,11 @@
     },
     {
       "question": "Do I need to press a button to swing?",
-      "answer": "No. Your player swings automatically when the ball is in reach; you control where you stand and the direction you are moving."
+      "answer": "No. Your player swings automatically when the ball is in reach; you control where you stand and the direction you are moving. The only button is SERVE, on your serve."
+    },
+    {
+      "question": "How do I move on a phone?",
+      "answer": "Drag the floating joystick left or right to run along the baseline, and tap the SERVE button when it appears on your serve."
     },
     {
       "question": "How does a tiebreak work?",
@@ -56,7 +73,7 @@
     },
     {
       "question": "Can two people play on the same device?",
-      "answer": "Yes. In 2 players mode Player 1 runs with A/D or by dragging low on the screen, Player 2 with the arrow keys or by dragging high; each taps their half to serve."
+      "answer": "Yes. In 2 players mode Player 1 plays from the near baseline and Player 2 from the far one, each with a floating joystick and SERVE button on touch, or A/D + Space against the arrow keys + Enter."
     }
   ],
   "category": "Sports",
